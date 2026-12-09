@@ -1,0 +1,16 @@
+/* Theme 1: Brand + light Christmas. The site's exact tokens (set in base.css), plus snow,
+   a Santa-hat atom, holly corners and a warm red vignette. */
+body[data-theme="brand"] {
+  background:
+    radial-gradient(ellipse at 50% 120%, hsl(0 68% 32% / .35), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, hsl(174 72% 56% / .10), transparent 55%),
+    var(--bg);
+}
+body[data-theme="brand"] .frame::before,
+body[data-theme="brand"] .frame::after {
+  content: ""; position: absolute; width: clamp(70px, 11vh, 140px); height: clamp(70px, 11vh, 140px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 50 C30 44 18 30 14 12 C22 18 30 16 34 10 C36 22 44 26 50 24 C46 32 48 42 50 50Z' fill='%231f8a4c'/%3E%3Cpath d='M50 50 C56 30 70 18 88 14 C82 22 84 30 90 34 C78 36 74 44 76 50 C68 46 58 48 50 50Z' fill='%23177a40'/%3E%3Ccircle cx='46' cy='54' r='8' fill='%23e02336'/%3E%3Ccircle cx='58' cy='56' r='8' fill='%23c81d2e'/%3E%3Ccircle cx='52' cy='64' r='8' fill='%23e02336'/%3E%3C/svg%3E") no-repeat center/contain;
+  opacity: .9;
+}
+body[data-theme="brand"] .frame::before { left: 0; bottom: 0; transform: rotate(-90deg); }
+body[data-theme="brand"] .frame::after { right: 0; bottom: 0; transform: rotate(180deg) scaleY(-1); }

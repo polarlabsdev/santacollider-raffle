@@ -1,0 +1,53 @@
+/* Theme 2: Neon Christmas Arcade. Chasing gold/red bulbs around the screen, red/green neon, heavy glow. */
+body[data-theme="arcade"] {
+  --bg: #07030b;
+  --fg: #fff4dc;
+  --muted: #e9c98f;
+  --primary: #2bff88;          /* neon green */
+  --gold: #ffcc33;
+  --accent: #fff04d;
+  --red: #ff2d55;
+  --xmas-red: #ff2d55;
+  --xmas-green: #2bff88;
+  --digit-color: #ff3b5c;
+  --digit-glow: 0 0 10px #ff2d55, 0 0 30px #ff2d55, 0 0 70px hsl(348 100% 59% / .6);
+  --digit-locked: #fff04d;
+  --cell-bg: linear-gradient(180deg, #120612, #1e0a1c 50%, #120612);
+  --cell-border: #ffcc33;
+  --cell-glow: 0 0 12px #ffcc33, 0 0 34px hsl(45 100% 60% / .45), inset 0 0 26px #000;
+  --label-color: #2bff88;
+  --lock-glow: #2bff88;
+  --reel-shade: #120612;
+  --flap-bg: #1a0818;
+  background:
+    radial-gradient(ellipse at 20% 110%, hsl(348 100% 50% / .30), transparent 55%),
+    radial-gradient(ellipse at 80% 110%, hsl(150 100% 50% / .22), transparent 55%),
+    var(--bg);
+}
+body[data-theme="arcade"] .wordmark { color: #fff; text-shadow: 0 0 6px #ff2d55, 0 0 22px #ff2d55; }
+body[data-theme="arcade"] .wordmark .two { color: #2bff88; text-shadow: 0 0 6px #2bff88, 0 0 22px #2bff88; }
+body[data-theme="arcade"] .atom .orbits ellipse { stroke: #2bff88; filter: drop-shadow(0 0 6px #2bff88); }
+body[data-theme="arcade"] .digit-glyph.locked,
+body[data-theme="arcade"] .locked .digit-glyph { text-shadow: 0 0 10px #fff04d, 0 0 34px #ffcc33, 0 0 80px #ffcc33; }
+
+/* Marquee bulbs: two dot layers in a ring, blinking in turn so they look like they chase. */
+body[data-theme="arcade"] .frame::before,
+body[data-theme="arcade"] .frame::after {
+  content: ""; position: absolute; inset: 0; padding: 16px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: bulbs 0.5s steps(1) infinite;
+}
+body[data-theme="arcade"] .frame::before {
+  background: radial-gradient(circle, #fff6c2 0 3px, #ffcc33 4px 6px, transparent 7px) 0 0 / 34px 34px;
+  filter: drop-shadow(0 0 6px #ffcc33);
+}
+body[data-theme="arcade"] .frame::after {
+  background: radial-gradient(circle, #ffd0d8 0 3px, #ff2d55 4px 6px, transparent 7px) 17px 17px / 34px 34px;
+  filter: drop-shadow(0 0 6px #ff2d55);
+  animation-delay: .25s;
+}
+body[data-theme="arcade"][data-status="spinning"] .frame::before,
+body[data-theme="arcade"][data-status="spinning"] .frame::after { animation-duration: .16s; }
+body[data-theme="arcade"][data-status="spinning"] .frame::after { animation-delay: .08s; }
+@keyframes bulbs { 0% { opacity: 1; } 50% { opacity: .15; } }

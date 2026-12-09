@@ -1,0 +1,151 @@
+/* Self-hosted fonts (SIL OFL), so the page works offline once loaded. */
+@font-face { font-family: "Orbitron"; src: url(../fonts/orbitron.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Press Start 2P"; src: url(../fonts/press-start-2p.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+/* Brand tokens from supercollider-website globals.css. Themes override these. */
+:root {
+  --bg: hsl(0 0% 4%);
+  --card: hsl(0 0% 6%);
+  --fg: hsl(43 55% 85%);
+  --muted: hsl(43 55% 65%);
+  --primary: hsl(174 72% 56%);   /* turquoise */
+  --gold: hsl(46 65% 52%);       /* secondary */
+  --accent: hsl(50.6 100% 50%);  /* yellow */
+  --red: hsl(0 68% 32%);         /* border red */
+  --xmas-red: hsl(354 78% 52%);
+  --xmas-green: hsl(145 63% 42%);
+  --radius: 0.25rem;
+
+  --font-heading: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-digit: "Orbitron", ui-sans-serif, sans-serif;
+
+  /* Digit styling read by every concept */
+  --digit-color: var(--gold);
+  --digit-glow: 0 0 18px hsl(46 65% 52% / 0.7), 0 0 48px hsl(46 65% 52% / 0.35);
+  --digit-locked: var(--accent);
+  --cell-bg: linear-gradient(180deg, hsl(0 0% 3%), hsl(0 0% 9%) 50%, hsl(0 0% 3%));
+  --cell-border: var(--red);
+  --cell-glow: 0 0 14px 2px hsl(0 68% 32% / 0.55), inset 0 0 22px hsl(0 0% 0% / 0.9);
+  --label-color: var(--primary);
+
+  --digit-size: min(15vh, 11vw);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  transition: background-color .4s;
+}
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.frame { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+h1, h2, h3, .wordmark, .winner-label, .winner-ticket {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- HUD ---------- */
+.hud { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; padding: 2.2vh 3vw; }
+.brand { display: flex; align-items: center; gap: 1rem; }
+.atom { width: clamp(56px, 7vh, 90px); height: auto; overflow: visible; }
+.atom .orbits ellipse { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linecap: round; }
+.atom .orbits { transform-origin: 60px 64px; animation: spin 24s linear infinite; }
+.atom .nucleus { fill: var(--gold); }
+.atom .hat-body { fill: var(--xmas-red); }
+.atom .hat-trim { fill: #fff; }
+.wordmark { font-size: clamp(1.4rem, 3.6vh, 2.6rem); font-weight: 900; color: var(--fg); text-shadow: 0 0 8px hsl(46 65% 52% / 0.6); }
+.wordmark .two { color: var(--xmas-red); }
+.sub { font-size: clamp(.7rem, 1.6vh, 1rem); color: var(--primary); letter-spacing: .08em; margin-top: .3em; }
+.status { text-align: right; font-size: clamp(.75rem, 1.7vh, 1.05rem); line-height: 1.6; color: var(--fg); }
+.status .k { color: var(--primary); }
+#status-text { color: var(--accent); font-weight: 700; }
+body[data-status="spinning"] #status-text { animation: blink .5s steps(2) infinite; }
+.warn { color: var(--xmas-red); font-weight: 700; }
+
+.hud-bottom { align-items: flex-end; font-size: clamp(.7rem, 1.5vh, .95rem); color: var(--muted); }
+#mode-label { color: var(--primary); letter-spacing: .06em; }
+.hint { transition: opacity .6s; }
+body.hide-hud .hud-bottom { opacity: 0; }
+
+/* ---------- Stage ---------- */
+#stage { position: relative; z-index: 2; display: grid; place-items: center; min-height: 0; padding: 0 3vw; }
+.concept { width: 100%; height: 100%; display: grid; place-items: center; position: relative; }
+
+/* Shared digit look */
+.digit-glyph {
+  font-family: var(--font-digit);
+  font-weight: 900;
+  font-size: var(--digit-size);
+  line-height: 1;
+  color: var(--digit-color);
+  text-shadow: var(--digit-glow);
+  font-variant-numeric: tabular-nums;
+}
+.locked .digit-glyph, .digit-glyph.locked { color: var(--digit-locked); }
+.cell {
+  background: var(--cell-bg);
+  border: 2px solid var(--cell-border);
+  border-radius: var(--radius);
+  box-shadow: var(--cell-glow);
+}
+.chan-label { font-family: var(--font-body); font-size: clamp(.65rem, 1.5vh, .95rem); color: var(--label-color); letter-spacing: .1em; text-align: center; margin-top: .6em; }
+.pop { animation: pop .45s cubic-bezier(.2, 1.8, .4, 1); }
+
+/* ---------- Winner banner ---------- */
+.winner {
+  position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%);
+  z-index: 5; text-align: center; padding: 1.4vh 4vw 1.8vh;
+  background: hsl(0 0% 4% / .88); border: 2px solid var(--gold); border-radius: var(--radius);
+  box-shadow: 0 0 30px hsl(46 65% 52% / .45);
+  animation: rise .6s cubic-bezier(.2, 1.4, .4, 1);
+}
+/* Canvas concepts keep their result row at the bottom, so the banner goes on top for them. */
+body[data-concept="accelerator"] .winner, body[data-concept="globe"] .winner { bottom: auto; top: 14vh; animation-name: drop; }
+.winner-label { color: var(--xmas-red); font-size: clamp(1rem, 2.6vh, 1.8rem); font-weight: 900; }
+.winner-ticket { white-space: nowrap; color: var(--accent); font-size: clamp(1.8rem, 6vh, 4.4rem); font-weight: 900; text-shadow: var(--digit-glow); }
+.winner-sub { color: var(--fg); font-size: clamp(.8rem, 2vh, 1.3rem); margin-top: .3em; }
+
+/* ---------- Effects ---------- */
+body.shake #stage { animation: shake .35s; }
+body.flash::after { content: ""; position: fixed; inset: 0; background: var(--accent); opacity: 0; z-index: 4; pointer-events: none; animation: flash .5s; }
+
+.toast { position: fixed; top: 16vh; left: 50%; transform: translateX(-50%); z-index: 10; background: var(--card); color: var(--fg); border: 2px solid var(--xmas-red); padding: 1rem 1.6rem; font-size: 1.2rem; border-radius: var(--radius); }
+
+/* ---------- Settings ---------- */
+dialog { background: var(--card); color: var(--fg); border: 2px solid var(--gold); border-radius: var(--radius); width: min(640px, 92vw); padding: 1.5rem 1.8rem; font-family: "JetBrains Mono", monospace; }
+dialog::backdrop { background: hsl(0 0% 0% / .7); }
+dialog h2 { margin: 0 0 1rem; font-family: "Orbitron", sans-serif; color: var(--gold); }
+dialog label { display: block; margin-bottom: 1rem; font-size: .95rem; color: var(--primary); }
+dialog label small { color: hsl(43 55% 65%); display: block; font-size: .75rem; }
+dialog textarea, dialog input, dialog select { width: 100%; margin-top: .35rem; background: #050505; color: hsl(43 55% 85%); border: 1px solid hsl(42 37% 25%); border-radius: 4px; padding: .5rem; font: inherit; }
+dialog .row { display: flex; gap: 1rem; align-items: flex-end; }
+dialog .row > label { flex: 1; }
+dialog .row.end { justify-content: flex-end; }
+dialog .check { display: flex; gap: .5rem; align-items: center; flex: 0 0 auto; }
+dialog .check input { width: auto; margin: 0; }
+dialog button { font: inherit; padding: .55rem 1.2rem; background: transparent; color: hsl(43 55% 85%); border: 1px solid hsl(42 37% 25%); border-radius: 4px; cursor: pointer; text-transform: uppercase; }
+dialog button.primary { background: hsl(174 72% 56%); color: #0a0a0a; border-color: transparent; font-weight: 700; }
+.eligible-line { margin: 0 0 1rem; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes pop { 0% { transform: scale(1.5); filter: brightness(2); } 100% { transform: scale(1); filter: none; } }
+@keyframes drop { from { transform: translate(-50%, -40px); opacity: 0; } }
+@keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }
+@keyframes flash { 0% { opacity: .35; } 100% { opacity: 0; } }
+@keyframes shake {
+  0%, 100% { transform: none; } 20% { transform: translate(-8px, 3px); } 40% { transform: translate(7px, -4px); }
+  60% { transform: translate(-5px, 2px); } 80% { transform: translate(3px, -1px); }
+}
+@media (prefers-reduced-motion: reduce) { .atom .orbits { animation: none; } }
