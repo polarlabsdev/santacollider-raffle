@@ -1,4 +1,4 @@
-// A: Collider Slot. One vertical reel per digit, in "detector chamber" frames.
+// Slot machine: one vertical reel per digit, in "detector chamber" frames.
 // Each reel's position is a function of time, so it lands exactly on its digit at its lock time.
 
 const STRIP = 30; // digits in the strip (0-9 repeated); we only ever show pos % 10 + 10
@@ -10,26 +10,23 @@ let root, reels = [], raf = 0;
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
 export default {
-  id: 'slot',
-  label: 'Collider Slot',
-
-  mount(stage, { nDigits }) {
-    root = el('div', 'concept slot');
+  mount(container, { nDigits }) {
+    root = el('div', 'slot');
     const row = el('div', 'slot-row');
     reels = [];
     for (let i = 0; i < nDigits; i++) {
       const wrap = el('div', 'slot-chamber');
-      const win = el('div', 'slot-window cell');
+      const win = el('div', 'slot-window');
       const strip = el('div', 'slot-strip');
-      strip.innerHTML = Array.from({ length: STRIP }, (_, k) => `<div class="slot-num digit-glyph">${k % 10}</div>`).join('');
-      const idle = el('div', 'slot-idle digit-glyph', '?');
+      strip.innerHTML = Array.from({ length: STRIP }, (_, k) => `<div class="slot-num">${k % 10}</div>`).join('');
+      const idle = el('div', 'slot-idle', '?');
       win.append(strip, idle);
       wrap.append(win, el('div', 'chan-label', `CH-${String(i + 1).padStart(2, '0')}`));
       row.append(wrap);
       reels.push({ wrap, win, strip, idle, pos: 0 });
     }
     root.append(row);
-    stage.append(root);
+    container.append(root);
   },
 
   reset() {

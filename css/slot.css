@@ -1,0 +1,35 @@
+/* Slot reels in "detector chamber" frames */
+.slot-row { display: flex; gap: min(2vw, 2.2vh); }
+.slot-chamber { display: flex; flex-direction: column; align-items: center; }
+.slot-window {
+  position: relative; overflow: hidden; font-size: var(--digit-size); width: 1.05em; height: 1.4em;
+  background: linear-gradient(180deg, hsl(0 0% 3%), hsl(0 0% 9%) 50%, hsl(0 0% 3%));
+  border: 2px solid var(--red);
+  border-radius: var(--radius);
+  box-shadow: 0 0 14px 2px hsl(0 68% 32% / .55), inset 0 0 22px hsl(0 0% 0% / .9);
+  transition: box-shadow .3s, border-color .3s;
+}
+.slot-window::before, .slot-window::after { /* reel shading top and bottom */
+  content: ""; position: absolute; left: 0; right: 0; height: .32em; z-index: 2; pointer-events: none;
+}
+.slot-window::before { top: 0; background: linear-gradient(#000, transparent); }
+.slot-window::after { bottom: 0; background: linear-gradient(transparent, #000); }
+.slot-strip { position: absolute; left: 0; right: 0; top: .2em; will-change: transform; }
+.slot-num, .slot-idle {
+  font-family: var(--font-heading); font-weight: 900; font-size: 1em; line-height: 1;
+  color: var(--gold); text-shadow: 0 0 18px hsl(46 65% 52% / .7), 0 0 48px hsl(46 65% 52% / .35);
+  font-variant-numeric: tabular-nums;
+}
+.slot-num { height: 1em; text-align: center; }
+.slot-idle { position: absolute; inset: 0; display: grid; place-items: center; background: inherit; z-index: 1; opacity: .55; }
+.chan-label { font-size: clamp(.65rem, 1.5vh, .95rem); color: var(--primary); letter-spacing: .1em; margin-top: .6em; }
+
+.slot-chamber.locked .slot-window { border-color: var(--accent); box-shadow: 0 0 14px 2px hsl(0 68% 32% / .55), inset 0 0 22px hsl(0 0% 0% / .9), 0 0 28px 4px hsl(50.6 100% 50% / .5); }
+.slot-chamber.locked .slot-num { color: var(--accent); }
+.slot-chamber.locked .chan-label { color: var(--accent); }
+.slot-chamber.locked .chan-label::after { content: " ✓"; }
+body[data-status="winner"] .slot-chamber .slot-window { animation: winner-glow 1.2s ease-in-out infinite; }
+
+.pop { animation: pop .45s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes pop { 0% { transform: scale(1.15); filter: brightness(2); } 100% { transform: scale(1); filter: none; } }
+@keyframes winner-glow { 50% { box-shadow: 0 0 40px 10px hsl(50.6 100% 50% / .55), inset 0 0 22px hsl(0 0% 0% / .9); } }

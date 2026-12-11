@@ -1,20 +1,18 @@
-// One full-screen canvas: background snow (changes with the theme) plus a confetti burst for the winner.
+// One full-screen canvas: background snow plus a confetti burst for the winner.
 
 const canvas = document.getElementById('fx');
 const ctx = canvas.getContext('2d');
 let W = 0, H = 0, dpr = 1;
 let flakes = [];
 let confetti = [];
-let mode = 'brand';
 
-/** Read the current theme's CSS custom properties (for canvas drawing). */
-export function themeColors() {
+/** Brand colours from the CSS custom properties. */
+function themeColors() {
   const s = getComputedStyle(document.body);
   const get = (k) => s.getPropertyValue(k).trim();
   return {
-    bg: get('--bg'), fg: get('--fg'), primary: get('--primary'), gold: get('--gold'),
-    accent: get('--accent'), red: get('--xmas-red'), green: get('--xmas-green'),
-    digit: get('--digit-color'), digitFont: get('--font-digit'),
+    primary: get('--primary'), gold: get('--gold'), accent: get('--accent'),
+    red: get('--xmas-red'), green: get('--xmas-green'),
   };
 }
 
@@ -27,15 +25,13 @@ function resize() {
 }
 
 function seedSnow() {
-  const n = mode === 'sweater' ? 70 : mode === 'arcade' ? 90 : 140;
+  const n = 140;
   flakes = Array.from({ length: n }, () => ({
     x: Math.random() * W, y: Math.random() * H,
-    r: mode === 'sweater' ? 3 + Math.random() * 4 : 0.8 + Math.random() * 2.6,
+    r: 0.8 + Math.random() * 2.6,
     vy: 18 + Math.random() * 40, drift: Math.random() * Math.PI * 2,
   }));
 }
-
-export function setSnowMode(m) { mode = m; seedSnow(); }
 
 export function burstConfetti() {
   const c = themeColors();
@@ -58,23 +54,13 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
 
   // snow
-  ctx.fillStyle = mode === 'arcade' ? 'rgba(255,240,200,0.75)' : 'rgba(255,255,255,0.8)';
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
   for (const f of flakes) {
     f.drift += dt * 0.9;
     f.y += f.vy * dt;
     f.x += Math.sin(f.drift) * 12 * dt;
     if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
-    if (mode === 'sweater') {
-      ctx.fillRect(Math.round(f.x / 4) * 4, Math.round(f.y / 4) * 4, f.r * 2, f.r * 2);
-    } else if (mode === 'arcade') {
-      const tw = 0.5 + 0.5 * Math.sin(now / 200 + f.drift * 7);
-      ctx.globalAlpha = tw;
-      ctx.fillRect(f.x - f.r, f.y - f.r * 0.25, f.r * 2, f.r * 0.5);
-      ctx.fillRect(f.x - f.r * 0.25, f.y - f.r, f.r * 0.5, f.r * 2);
-      ctx.globalAlpha = 1;
-    } else {
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
   }
 
   // confetti
