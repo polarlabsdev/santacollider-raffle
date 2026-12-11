@@ -21,12 +21,12 @@ Once the page has loaded it needs no network (fonts are in the repo, sound is ge
 1. Press **S**, then enter the first and last number of every strip in the pack, e.g. `214750-214626` (strips count down; either order works). Check the per-strip counts and the total. The real pack is preloaded: `214750-214501`, `214500-214251`, `825000-824751`, `627000-626751` (4 strips × 250 = 1,000 tickets).
 2. **Clear "Already drawn" after any test draws**, then Save.
 3. Press **F** for fullscreen.
-4. Press **Space** (or the presenter clicker) to draw. The winner has to be in the room.
-5. Nobody claims it? Press **Space** (or **R**) again. Every drawn number is excluded automatically so it can never repeat, and each re-draw is 30% faster than the last, down to 30% of the full spin (about 9 s for the first draw, then about 6.5, 4.5, 3 and under 3 s at the fastest). **Esc** resets the reels and the speed-up.
+4. Press **Space** to draw. The winner has to be in the room.
+5. Nobody claims it? Press **Space** again. Every drawn number is excluded automatically so it can never repeat, and each re-draw is 30% faster than the last, down to 30% of the full spin (about 9 s for the first draw, then about 6.5, 4.5, 3 and under 3 s at the fastest). **Esc** resets the reels and the speed-up.
 
 | Key | Action |
 | --- | --- |
-| Space / Enter / PageDown / → / R | Draw the next ticket (each draw is faster than the last) |
+| Space | Draw the next ticket (each draw is faster than the last) |
 | S | Settings (strips, digits, already drawn / excluded, sound) |
 | M | Sound on / off |
 | F | Fullscreen |

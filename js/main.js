@@ -134,13 +134,13 @@ dlg.addEventListener('close', () => {
   mountSlots();
 });
 
-// ---------- Keys: Space draws (clickers send PageDown / ArrowRight) ----------
+// ---------- Keys: Space draws ----------
 window.addEventListener('keydown', (e) => {
   if (dlg.open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts alone (Cmd+R reload, Cmd+S, Cmd+F…)
   audio.unlock();
   const k = e.key.toLowerCase();
-  if ([' ', 'enter', 'pagedown', 'arrowright', 'r'].includes(k)) { e.preventDefault(); draw(); return; }
+  if (k === ' ') { e.preventDefault(); draw(); return; }
   if (busy) return;
   if (k === 's') { e.preventDefault(); openSettings(); }
   else if (k === 'm') { settings.sound = !settings.sound; save(); audio.setEnabled(settings.sound); toast(settings.sound ? 'Sound on' : 'Sound off'); }
