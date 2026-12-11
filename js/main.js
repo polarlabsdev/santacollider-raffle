@@ -4,10 +4,10 @@ import * as audio from './audio.js';
 import { burstConfetti, pulseBody } from './fx.js';
 import slots from './slot.js';
 
-const STORE = 'santacollider-raffle-v2'; // v2: TICKET/COUPON entries (ignores old test settings)
-// PLACEHOLDER strips: real starts from the photo, but the 125-per-strip length is a GUESS.
-// Replace with the real first/last numbers from the pack (press S).
-const defaults = { ranges: '214750-214626\n214500-214376\n825000-824876\n627000-626876', digits: 6, excluded: '', sound: true };
+const STORE = 'santacollider-raffle-v3'; // v3: real strips (ignores older saved settings and test draws)
+// The real pack: 4 strips of 250 double tickets, counting down. 1,000 numbers × TICKET/COUPON = 2,000 entries.
+const EXPECTED_NUMBERS = 1000;
+const defaults = { ranges: '214750-214501\n214500-214251\n825000-824751\n627000-626751', digits: 6, excluded: '', sound: true };
 let settings = { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || '{}') };
 let busy = false;
 let attempt = 0; // draws since the last reset (Esc); each one runs faster
@@ -98,12 +98,14 @@ const form = $('settings-form');
 function updateCount() {
   const r = parseRanges(form.ranges.value);
   const nums = countNumbers(r);
-  const strips = r.map(({ lo, hi }) => `${hi}–${lo}: ${hi - lo + 1}`).join('  ·  ');
-  $('strip-summary').textContent = r.length ? `${r.length} strip(s): ${strips}` : 'No ranges yet';
-  const off = r.length && Math.abs(nums - 500) > 25;
+  // List the strips as typed (parseRanges merges back-to-back strips, which would hide one).
+  const typed = form.ranges.value.split(/[,\n;]+/).flatMap((part) => parseRanges(part));
+  const strips = typed.map(({ lo, hi }) => `${hi}–${lo}: ${hi - lo + 1}`).join('  ·  ');
+  $('strip-summary').textContent = typed.length ? `${typed.length} strip(s): ${strips}` : 'No ranges yet';
+  const off = r.length && nums !== EXPECTED_NUMBERS;
   $('settings-eligible').textContent =
     `${nums.toLocaleString()} numbers × 2 = ${(2 * nums).toLocaleString()} entries · ${countEntries(r, parseExcluded(form.excluded.value)).toLocaleString()} still drawable` +
-    (off ? '  ⚠ expected about 500 numbers' : '');
+    (off ? `  ⚠ expected ${EXPECTED_NUMBERS.toLocaleString()} numbers` : '');
   $('settings-eligible').classList.toggle('warn', !!off);
 }
 form.addEventListener('input', updateCount);

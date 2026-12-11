@@ -77,10 +77,12 @@ test('drawing and excluding never repeats, and exhausts every entry exactly once
 });
 
 test('counts', () => {
-  const r = parseRanges('214750-214626, 214500-214376, 825000-824876, 627000-626876');
-  assert.equal(countNumbers(r), 500);
-  assert.equal(countEntries(r), 1000);
-  assert.equal(countEntries(r, parseExcluded('TICKET 214750, 214749, 999999')), 997); // out-of-range ignored
+  // The real pack: 4 strips of 250, the two 214xxx strips are back to back.
+  const r = parseRanges('214750-214501\n214500-214251\n825000-824751\n627000-626751');
+  assert.equal(countNumbers(r), 1000);
+  assert.equal(countEntries(r), 2000);
+  assert.deepEqual(r.map(({ lo, hi }) => hi - lo + 1), [500, 250, 250]); // 214 strips merge into one 500-number run
+  assert.equal(countEntries(r, parseExcluded('TICKET 214750, 214749, 999999')), 1997); // out-of-range ignored
   assert.throws(() => pickEntry([]), /No ticket ranges/);
 });
 

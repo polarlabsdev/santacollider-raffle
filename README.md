@@ -2,7 +2,7 @@
 
 A grand-prize raffle draw for **SANTACOLLIDER 2**, the Toronto tech community holiday party by [Supercollider](https://supercollider.ca). It's a slot machine for the projector: the Supercollider logo sits above a TICKET/COUPON word reel and one reel per ticket digit. Press Space and the reels spin, then stop left to right (word first), each one slower than the last. The logo pulses while they spin.
 
-**Entries:** every double ticket is split, and both halves are handed out separately, so an entry is the word plus the number. `TICKET 214750` and `COUPON 214750` are two different entries, and the pool is every number in the strips, twice.
+**Entries:** every double ticket is split, and both halves are handed out separately, so an entry is the word plus the number. `TICKET 214750` and `COUPON 214750` are two different entries, and the pool is every number in the strips, twice: 1,000 numbers, 2,000 entries.
 
 It runs entirely in the browser: no backend, no build step, no dependencies. The winner is picked with `crypto.getRandomValues`, evenly across every entry, **before** the reels start. The reels only reveal that number.
 
@@ -18,7 +18,7 @@ Once the page has loaded it needs no network (fonts are in the repo, sound is ge
 
 ## On the night
 
-1. Press **S**, then enter the first and last number of every strip in the pack, e.g. `214750-214626` (strips count down; either order works). Check the per-strip counts and the total (it should be about 500 numbers, or 1,000 entries).
+1. Press **S**, then enter the first and last number of every strip in the pack, e.g. `214750-214626` (strips count down; either order works). Check the per-strip counts and the total. The real pack is preloaded: `214750-214501`, `214500-214251`, `825000-824751`, `627000-626751` (4 strips × 250 = 1,000 numbers, so 2,000 TICKET/COUPON entries).
 2. **Clear "Already drawn" after any test draws**, then Save.
 3. Press **F** for fullscreen.
 4. Press **Space** (or the presenter clicker) to draw. The winner has to be in the room.
