@@ -19,11 +19,11 @@ export default {
       const win = el('div', 'slot-window');
       const strip = el('div', 'slot-strip');
       strip.innerHTML = Array.from({ length: STRIP }, (_, k) => `<div class="slot-num">${k % 10}</div>`).join('');
-      const idle = el('div', 'slot-idle', '?');
-      win.append(strip, idle);
+      strip.style.transform = 'translateY(-10em)'; // rest on 0 (middle copy, so 9 and 1 peek in above and below)
+      win.append(strip);
       wrap.append(win, el('div', 'chan-label', `CH-${String(i + 1).padStart(2, '0')}`));
       row.append(wrap);
-      reels.push({ wrap, win, strip, idle, pos: 0 });
+      reels.push({ wrap, win, strip, pos: 0 });
     }
     root.append(row);
     container.append(root);
@@ -33,8 +33,7 @@ export default {
     cancelAnimationFrame(raf);
     for (const r of reels) {
       r.wrap.classList.remove('locked');
-      r.idle.hidden = false;
-      r.strip.style.transform = '';
+      r.strip.style.transform = 'translateY(-10em)';
       r.strip.style.filter = '';
     }
   },
@@ -75,7 +74,6 @@ export default {
       return tease + 0.18 + (p.pf - tease - 0.18) * (u * u);
     };
 
-    reels.forEach((r) => (r.idle.hidden = true));
     const t0 = performance.now();
     return new Promise((resolve) => {
       const locked = new Set();
