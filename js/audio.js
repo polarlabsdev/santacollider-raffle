@@ -82,17 +82,18 @@ export function stopRoll() { clearInterval(roll); roll = null; }
 /** Rising whoosh for the near miss. */
 export function whoosh() { tone({ freq: 200, type: 'sawtooth', dur: 1.1, vol: 0.07, slideTo: 1400 }); }
 
-/** Winner fanfare: a quick jingle-style arpeggio with sleigh bells. */
-export function fanfare() {
+/** Winner fanfare: a quick jingle-style arpeggio with sleigh bells.
+ *  scale < 1 plays it faster (same factor as the reel schedule). */
+export function fanfare(scale = 1) {
   stopRoll();
   noise({ dur: 0.4, vol: 0.4, hp: 300 }); // cymbal
   const notes = [659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659];
   const lens = [1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 1.5, 0.5, 3];
-  let t = 0.15;
+  let t = 0.15 * scale;
   notes.forEach((f, i) => {
-    const d = 0.14 * lens[i];
+    const d = 0.14 * scale * lens[i];
     if (f) { tone({ freq: f, type: 'triangle', dur: d * 1.1, vol: 0.22, at: t }); tone({ freq: f / 2, type: 'sine', dur: d, vol: 0.12, at: t }); }
-    t += d || 0.14;
+    t += d || 0.14 * scale;
   });
-  for (let i = 0; i < 24; i++) noise({ dur: 0.04, vol: 0.12, hp: 6000, at: 0.15 + i * 0.09 }); // sleigh bells
+  for (let i = 0; i < 24; i++) noise({ dur: 0.04, vol: 0.12, hp: 6000, at: (0.15 + i * 0.09) * scale }); // sleigh bells
 }

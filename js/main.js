@@ -86,9 +86,11 @@ async function draw() {
     stopSound();
   }
   document.body.dataset.status = 'winner';
-  burstConfetti();
-  audio.fanfare();
-  setTimeout(burstConfetti, 900);
+  // Celebration runs at the same pace as the reels: re-draws get a faster fanfare and confetti too.
+  burstConfetti(sched.scale);
+  // The music speeds up a little less than the reels (0.7 → 0.78, floor 0.3 → 0.43) so it never sounds rushed.
+  audio.fanfare(sched.scale ** 0.7);
+  setTimeout(() => burstConfetti(sched.scale), 900 * sched.scale);
   busy = false;
 }
 

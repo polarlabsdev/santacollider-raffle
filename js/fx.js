@@ -33,7 +33,9 @@ function seedSnow() {
   }));
 }
 
-export function burstConfetti() {
+/** scale < 1 makes the confetti fly faster (same factor as the reel schedule). */
+export function burstConfetti(scale = 1) {
+  const rate = 1 / scale;
   const c = themeColors();
   const colors = [c.red, c.green, c.gold, c.accent, c.primary, '#ffffff'];
   for (let i = 0; i < 260; i++) {
@@ -42,7 +44,7 @@ export function burstConfetti() {
       x: fromLeft ? -10 : W + 10, y: H * (0.55 + Math.random() * 0.3),
       vx: (fromLeft ? 1 : -1) * (300 + Math.random() * 700), vy: -(500 + Math.random() * 700),
       w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14,
-      color: colors[(Math.random() * colors.length) | 0], life: 0,
+      color: colors[(Math.random() * colors.length) | 0], life: 0, rate,
     });
   }
 }
@@ -65,9 +67,11 @@ function frame(now) {
 
   // confetti
   for (const p of confetti) {
-    p.life += dt;
-    p.vy += 900 * dt; p.vx *= 0.985; p.vy *= 0.985;
-    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    const pdt = dt * p.rate; // per-burst time warp
+    const drag = 0.985 ** p.rate;
+    p.life += pdt;
+    p.vy += 900 * pdt; p.vx *= drag; p.vy *= drag;
+    p.x += p.vx * pdt; p.y += p.vy * pdt; p.rot += p.vr * pdt;
     ctx.save();
     ctx.translate(p.x, p.y); ctx.rotate(p.rot);
     ctx.fillStyle = p.color;
