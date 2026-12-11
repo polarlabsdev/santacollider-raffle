@@ -137,6 +137,7 @@ dlg.addEventListener('close', () => {
 // ---------- Keys: Space draws (clickers send PageDown / ArrowRight) ----------
 window.addEventListener('keydown', (e) => {
   if (dlg.open) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts alone (Cmd+R reload, Cmd+S, Cmd+F…)
   audio.unlock();
   const k = e.key.toLowerCase();
   if ([' ', 'enter', 'pagedown', 'arrowright', 'r'].includes(k)) { e.preventDefault(); draw(); return; }
