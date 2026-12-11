@@ -45,7 +45,7 @@ Tests: `node --test tests/*.mjs`
 
 ## Deploy
 
-Hosted on Railway as a static site. Railpack detects `index.html` and serves it with Caddy. To deploy by hand: `railway up`.
+Live at **https://raffle-production-3d2d52ac.up.railway.app**, hosted on Railway (Polar Labs workspace, project `santacollider-raffle`, service `raffle`) as a static site. Railpack detects `index.html` and serves it with Caddy. To redeploy from this folder: `railway up`. It isn't connected to GitHub, so a push doesn't deploy on its own.
 
 ## Credits
 
