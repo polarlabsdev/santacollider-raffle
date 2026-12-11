@@ -20,7 +20,11 @@
   color: var(--gold); text-shadow: 0 0 18px hsl(46 65% 52% / .7), 0 0 48px hsl(46 65% 52% / .35);
   font-variant-numeric: tabular-nums;
 }
-.slot-num { height: 1em; text-align: center; }
+.slot-num { height: 1em; display: grid; place-items: center; }
+/* Word reel: same height as the digit reels, wider, with smaller text */
+.slot-chamber.word .slot-window { width: 2.7em; }
+.slot-chamber.word .slot-num span { font-size: .42em; letter-spacing: .06em; }
+.slot-chamber.word { margin-right: min(1.5vw, 1.6vh); }
 .chan-label { font-size: clamp(.65rem, 1.5vh, .95rem); color: var(--primary); letter-spacing: .1em; margin-top: .6em; }
 
 .slot-chamber.locked .slot-window { border-color: var(--accent); box-shadow: 0 0 14px 2px hsl(0 68% 32% / .55), inset 0 0 22px hsl(0 0% 0% / .9), 0 0 28px 4px hsl(50.6 100% 50% / .5); }

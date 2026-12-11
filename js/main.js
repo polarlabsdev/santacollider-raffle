@@ -1,19 +1,21 @@
-import { parseRanges, parseList, pickWinner, countEligible, pad } from './draw.js';
-import { lockSchedule, spinSpeed } from './timing.js';
+import { parseRanges, parseExcluded, pickEntry, countEntries, countNumbers, formatEntry, pad } from './draw.js';
+import { lockSchedule, redrawScale, spinSpeed } from './timing.js';
 import * as audio from './audio.js';
 import { burstConfetti, pulseBody } from './fx.js';
 import slots from './slot.js';
 
-const STORE = 'santacollider-raffle-v1';
-const defaults = { ranges: '000001-000500', digits: 6, excluded: '', sound: true };
+const STORE = 'santacollider-raffle-v2'; // v2: TICKET/COUPON entries (ignores old test settings)
+// PLACEHOLDER strips: real starts from the photo, but the 125-per-strip length is a GUESS.
+// Replace with the real first/last numbers from the pack (press S).
+const defaults = { ranges: '214750-214626\n214500-214376\n825000-824876\n627000-626876', digits: 6, excluded: '', sound: true };
 let settings = { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || '{}') };
 let busy = false;
-let lastWinner = null;
+let attempt = 0; // draws since the last reset (Esc); each one runs faster
 
 const $ = (id) => document.getElementById(id);
 const save = () => localStorage.setItem(STORE, JSON.stringify(settings));
 const ranges = () => parseRanges(settings.ranges);
-const excluded = () => parseList(settings.excluded);
+const excluded = () => parseExcluded(settings.excluded);
 
 /** Digit count: what's set, but never fewer than the longest ticket number. */
 function digitCount() {
@@ -58,27 +60,30 @@ function runSoundtrack(sched) {
   return () => { alive = false; timers.forEach(clearTimeout); audio.stopRoll(); };
 }
 
+/** Draw the next entry. Every draw is excluded right away so it can never come up again,
+ *  and each draw after the first runs faster (unclaimed re-draws). */
 async function draw() {
   if (busy) return;
-  let winner;
+  let entry;
   try {
-    winner = pickWinner(ranges(), excluded());
+    entry = pickEntry(ranges(), excluded());
   } catch (e) {
     toast(e.message);
     return;
   }
   busy = true;
   const n = digitCount();
+  settings.excluded = [settings.excluded.trim(), formatEntry(entry, n)].filter(Boolean).join(', ');
+  save();
   slots.reset();
   document.body.dataset.status = 'spinning';
-  const sched = lockSchedule(n);
+  const sched = lockSchedule(n + 1, redrawScale(attempt++)); // +1 for the word reel
   const stopSound = runSoundtrack(sched);
   try {
-    await slots.run(pad(winner, n), sched);
+    await slots.run([entry.side, ...pad(entry.number, n).split('').map(Number)], sched);
   } finally {
     stopSound();
   }
-  lastWinner = winner;
   document.body.dataset.status = 'winner';
   burstConfetti();
   audio.fanfare();
@@ -86,22 +91,21 @@ async function draw() {
   busy = false;
 }
 
-/** Winner not in the room: exclude them and draw again. */
-function redraw() {
-  if (busy || lastWinner === null) return;
-  if (!excluded().has(lastWinner)) {
-    settings.excluded = [settings.excluded.trim(), pad(lastWinner, digitCount())].filter(Boolean).join(', ');
-    save();
-  }
-  toast(`Ticket #${pad(lastWinner, digitCount())} excluded, drawing again…`);
-  lastWinner = null;
-  setTimeout(draw, 900);
-}
-
 // ---------- Settings (press S) ----------
 const dlg = $('settings');
 const form = $('settings-form');
-const updateCount = () => ($('settings-eligible').textContent = countEligible(parseRanges(form.ranges.value), parseList(form.excluded.value)).toLocaleString());
+/** Live summary under the ranges: numbers per strip, totals, and a flag if it isn't ~500 numbers. */
+function updateCount() {
+  const r = parseRanges(form.ranges.value);
+  const nums = countNumbers(r);
+  const strips = r.map(({ lo, hi }) => `${hi}–${lo}: ${hi - lo + 1}`).join('  ·  ');
+  $('strip-summary').textContent = r.length ? `${r.length} strip(s): ${strips}` : 'No ranges yet';
+  const off = r.length && Math.abs(nums - 500) > 25;
+  $('settings-eligible').textContent =
+    `${nums.toLocaleString()} numbers × 2 = ${(2 * nums).toLocaleString()} entries · ${countEntries(r, parseExcluded(form.excluded.value)).toLocaleString()} still drawable` +
+    (off ? '  ⚠ expected about 500 numbers' : '');
+  $('settings-eligible').classList.toggle('warn', !!off);
+}
 form.addEventListener('input', updateCount);
 
 function openSettings() {
@@ -123,6 +127,7 @@ dlg.addEventListener('close', () => {
   };
   save();
   audio.setEnabled(settings.sound);
+  attempt = 0;
   mountSlots();
 });
 
@@ -131,13 +136,12 @@ window.addEventListener('keydown', (e) => {
   if (dlg.open) return;
   audio.unlock();
   const k = e.key.toLowerCase();
-  if ([' ', 'enter', 'pagedown', 'arrowright'].includes(k)) { e.preventDefault(); draw(); return; }
+  if ([' ', 'enter', 'pagedown', 'arrowright', 'r'].includes(k)) { e.preventDefault(); draw(); return; }
   if (busy) return;
-  if (k === 'r') redraw();
-  else if (k === 's') { e.preventDefault(); openSettings(); }
+  if (k === 's') { e.preventDefault(); openSettings(); }
   else if (k === 'm') { settings.sound = !settings.sound; save(); audio.setEnabled(settings.sound); toast(settings.sound ? 'Sound on' : 'Sound off'); }
   else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
-  else if (k === 'escape') { slots.reset(); document.body.dataset.status = 'armed'; }
+  else if (k === 'escape') { slots.reset(); attempt = 0; document.body.dataset.status = 'armed'; }
 });
 
 audio.setEnabled(settings.sound);

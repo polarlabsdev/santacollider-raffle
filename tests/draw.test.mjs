@@ -1,20 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRanges, parseList, pickWinner, countEligible, secureInt } from '../js/draw.js';
-import { lockSchedule } from '../js/timing.js';
+import { parseRanges, parseExcluded, pickEntry, countEntries, countNumbers, entryKey, formatEntry, secureInt } from '../js/draw.js';
+import { lockSchedule, redrawScale } from '../js/timing.js';
 
-test('parseRanges handles mixed formats and merges overlaps', () => {
-  assert.deepEqual(parseRanges('124001-124200, 123001 - 123250\n123240-123260; 999'), [
+test('parseRanges handles count-down strips, mixed formats, and merges overlaps', () => {
+  assert.deepEqual(parseRanges('214750-214651\n124001 - 124200, 214660-214640; 999'), [
     { lo: 999, hi: 999 },
-    { lo: 123001, hi: 123260 },
     { lo: 124001, hi: 124200 },
+    { lo: 214640, hi: 214750 },
   ]);
-  assert.deepEqual(parseRanges('10 to 5'), [{ lo: 5, hi: 10 }]);
   assert.deepEqual(parseRanges('junk, , abc'), []);
 });
 
-test('parseList extracts numbers', () => {
-  assert.deepEqual([...parseList('123004 123117,\n124050')], [123004, 123117, 124050]);
+test('parseExcluded: word means one half, bare number means both halves', () => {
+  const ex = parseExcluded('TICKET 214750, coupon 214749\nC214748, 214747');
+  assert.deepEqual([...ex].sort(), ['0:214747', '0:214750', '1:214747', '1:214748', '1:214749'].sort());
+});
+
+test('formatEntry round-trips through parseExcluded', () => {
+  const e = { side: 1, number: 214750 };
+  assert.equal(formatEntry(e, 6), 'COUPON 214750');
+  assert.ok(parseExcluded(formatEntry(e, 6)).has(entryKey(e)));
+  assert.ok(!parseExcluded(formatEntry(e, 6)).has(entryKey({ side: 0, number: 214750 })));
 });
 
 test('secureInt stays in bounds', () => {
@@ -24,45 +31,71 @@ test('secureInt stays in bounds', () => {
   }
 });
 
-test('winner is always inside a range and never excluded', () => {
-  const ranges = parseRanges('100-109, 500-502');
-  const excluded = parseList('101 105 501');
+test('entries are always inside a range and never excluded', () => {
+  const ranges = parseRanges('109-100, 502-500');
+  const excluded = parseExcluded('TICKET 101, 105, COUPON 501');
   for (let i = 0; i < 20000; i++) {
-    const w = pickWinner(ranges, excluded);
-    assert.ok(ranges.some((r) => w >= r.lo && w <= r.hi), `out of range: ${w}`);
-    assert.ok(!excluded.has(w), `excluded picked: ${w}`);
+    const { side, number } = pickEntry(ranges, excluded);
+    assert.ok(side === 0 || side === 1);
+    assert.ok(ranges.some((r) => number >= r.lo && number <= r.hi), `out of range: ${number}`);
+    assert.ok(!excluded.has(entryKey({ side, number })), `excluded picked: ${side}:${number}`);
   }
+  // TICKET 101 is excluded but COUPON 101 is still drawable
+  let sawCoupon101 = false;
+  for (let i = 0; i < 20000 && !sawCoupon101; i++) {
+    const e = pickEntry(ranges, excluded);
+    if (e.number === 101) { assert.equal(e.side, 1); sawCoupon101 = true; }
+  }
+  assert.ok(sawCoupon101);
 });
 
-test('uniform across uneven ranges (each ticket, not each roll, gets equal odds)', () => {
-  const ranges = parseRanges('1-10, 1001-1002'); // 12 tickets in two very uneven rolls
+test('uniform across every entry: both halves, uneven strips', () => {
+  const ranges = parseRanges('10-1, 1002-1001'); // 12 numbers → 24 entries
   const counts = new Map();
-  const N = 120000;
+  const N = 240000;
   for (let i = 0; i < N; i++) {
-    const w = pickWinner(ranges);
-    counts.set(w, (counts.get(w) || 0) + 1);
+    const k = entryKey(pickEntry(ranges));
+    counts.set(k, (counts.get(k) || 0) + 1);
   }
-  assert.equal(counts.size, 12);
-  const expected = N / 12;
-  for (const [n, c] of counts) {
-    assert.ok(Math.abs(c - expected) / expected < 0.06, `ticket ${n}: ${c} vs ~${expected}`);
-  }
+  assert.equal(counts.size, 24);
+  const expected = N / 24;
+  for (const [k, c] of counts) assert.ok(Math.abs(c - expected) / expected < 0.06, `${k}: ${c} vs ~${expected}`);
 });
 
-test('errors when nothing is eligible', () => {
-  assert.throws(() => pickWinner([]), /No ticket ranges/);
-  const r = parseRanges('1-2');
-  assert.equal(countEligible(r, parseList('1 2 99')), 0);
-  assert.throws(() => pickWinner(r, parseList('1 2')), /excluded/);
+test('drawing and excluding never repeats, and exhausts every entry exactly once', () => {
+  const ranges = parseRanges('5-1');
+  let ex = new Set();
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) {
+    const k = entryKey(pickEntry(ranges, ex));
+    assert.ok(!seen.has(k), `repeat: ${k}`);
+    seen.add(k);
+    ex = new Set([...ex, k]);
+  }
+  assert.equal(seen.size, 10);
+  assert.throws(() => pickEntry(ranges, ex), /already been drawn/);
 });
 
-test('lock schedule: digits lock left to right with growing gaps', () => {
+test('counts', () => {
+  const r = parseRanges('214750-214626, 214500-214376, 825000-824876, 627000-626876');
+  assert.equal(countNumbers(r), 500);
+  assert.equal(countEntries(r), 1000);
+  assert.equal(countEntries(r, parseExcluded('TICKET 214750, 214749, 999999')), 997); // out-of-range ignored
+  assert.throws(() => pickEntry([]), /No ticket ranges/);
+});
+
+test('lock schedule: reels lock left to right with growing gaps; re-draws get shorter to a floor', () => {
   for (let k = 0; k < 200; k++) {
-    const { locks, nearMissAt, total } = lockSchedule(6);
-    assert.equal(locks.length, 6);
+    const { locks, nearMissAt, total } = lockSchedule(7);
+    assert.equal(locks.length, 7);
     const gaps = locks.slice(1).map((t, i) => t - locks[i]);
     assert.ok(gaps.every((g) => g > 0));
-    assert.ok(gaps[4] > gaps[0], 'final gap longer than first');
-    assert.ok(nearMissAt < total && nearMissAt > locks[4]);
+    assert.ok(gaps[5] > gaps[0]);
+    assert.ok(nearMissAt < total && nearMissAt > locks[5]);
   }
+  const scales = [0, 1, 2, 3, 4, 5, 10].map(redrawScale);
+  assert.equal(scales[0], 1);
+  for (let i = 1; i < scales.length; i++) assert.ok(scales[i] <= scales[i - 1]);
+  assert.equal(redrawScale(50), 0.35);
+  assert.ok(lockSchedule(7, 0.35).total < lockSchedule(7, 1).total * 0.45);
 });

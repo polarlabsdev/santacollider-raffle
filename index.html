@@ -50,17 +50,18 @@
   <dialog id="settings">
     <form method="dialog" id="settings-form">
       <h2>Settings</h2>
-      <label>Ticket ranges <small>one per line or comma separated, e.g. 123001-123250</small>
-        <textarea name="ranges" rows="4" spellcheck="false"></textarea>
+      <label>Ticket strips <small>first and last number of each strip, one per line, e.g. 214750-214651 (they count down; either order works)</small>
+        <textarea name="ranges" rows="5" spellcheck="false"></textarea>
       </label>
+      <p id="strip-summary" class="summary"></p>
       <label>Digits on ticket
         <input name="digits" type="number" min="1" max="10">
       </label>
-      <label>Excluded / no-show tickets <small>a redraw adds the previous winner here automatically</small>
+      <label>Already drawn / excluded <small>every draw is added here automatically so it never repeats. "TICKET 214750" or "COUPON 214750" excludes one half; a bare number excludes both. Clear this after testing!</small>
         <textarea name="excluded" rows="2" spellcheck="false"></textarea>
       </label>
       <label class="check"><input name="sound" type="checkbox"> Sound</label>
-      <p class="eligible-line">Eligible tickets: <strong id="settings-eligible">0</strong></p>
+      <p class="eligible-line"><strong id="settings-eligible">0</strong></p>
       <div class="row end">
         <button value="cancel" formnovalidate>Cancel</button>
         <button value="save" class="primary">Save</button>

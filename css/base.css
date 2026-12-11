@@ -17,7 +17,7 @@
   --radius: 0.25rem;
   --font-heading: "Orbitron", ui-sans-serif, system-ui, sans-serif;
   --font-body: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --digit-size: min(15vh, 11vw);
+  --digit-size: min(14vh, 8.4vw); /* fits the word reel + 6 digits */
 }
 
 * { box-sizing: border-box; }
@@ -100,5 +100,7 @@ dialog .row.end { justify-content: flex-end; }
 dialog button { font: inherit; padding: .55rem 1.2rem; background: transparent; color: var(--fg); border: 1px solid hsl(42 37% 25%); border-radius: 4px; cursor: pointer; text-transform: uppercase; }
 dialog button.primary { background: var(--primary); color: #0a0a0a; border-color: transparent; font-weight: 700; }
 .eligible-line { margin: 0 0 1rem; }
+.summary { margin: -.6rem 0 1rem; font-size: .8rem; color: var(--muted); line-height: 1.5; }
+.eligible-line .warn { color: var(--xmas-red); }
 
 @media (prefers-reduced-motion: reduce) { body[data-status="spinning"] .logo * { animation: none !important; } }

@@ -1,7 +1,12 @@
 // Fair winner selection. The winner is chosen BEFORE any animation runs;
-// concepts only animate a result that already exists.
+// the reels only animate a result that already exists.
+//
+// An ENTRY is a word plus a number. Each double ticket is split, so every number in the
+// ranges exists twice: "TICKET 214750" and "COUPON 214750" are two separate entries.
 
-/** Parse "123001-123250, 124001-124200, 125000" into merged [{lo, hi}] ranges. */
+export const SIDES = ['TICKET', 'COUPON'];
+
+/** Parse "214750-214651, 825000 - 824901, 999" into merged [{lo, hi}] ranges. Strips count down; order doesn't matter. */
 export function parseRanges(text) {
   const ranges = [];
   for (const part of String(text).split(/[,\n;]+/)) {
@@ -12,7 +17,7 @@ export function parseRanges(text) {
     if (lo > hi) [lo, hi] = [hi, lo];
     ranges.push({ lo, hi });
   }
-  // Merge overlaps so no ticket is counted twice (which would double its odds).
+  // Merge overlaps so no number is counted twice (which would double its odds).
   ranges.sort((a, b) => a.lo - b.lo);
   const merged = [];
   for (const r of ranges) {
@@ -23,9 +28,23 @@ export function parseRanges(text) {
   return merged;
 }
 
-/** Parse a free-form list of numbers ("123004 123117, 124050") into a Set. */
-export function parseList(text) {
-  return new Set((String(text).match(/\d+/g) || []).map(Number));
+const key = (side, number) => `${side}:${number}`;
+
+/**
+ * Parse excluded entries into a Set of "SIDE:number" keys.
+ * "TICKET 214750" / "T214750" → that half only; "COUPON 214750" / "C214750" → that half only;
+ * a bare "214750" → both halves.
+ */
+export function parseExcluded(text) {
+  const out = new Set();
+  for (const m of String(text).matchAll(/\b(ticket|coupon|t|c)?\s*(\d+)/gi)) {
+    const n = Number(m[2]);
+    const w = (m[1] || '').toLowerCase();
+    if (w.startsWith('t')) out.add(key(0, n));
+    else if (w.startsWith('c')) out.add(key(1, n));
+    else { out.add(key(0, n)); out.add(key(1, n)); }
+  }
+  return out;
 }
 
 /** Uniform integer in [0, n) from the CSPRNG, without modulo bias. */
@@ -39,37 +58,47 @@ export function secureInt(n) {
   }
 }
 
-/** Number of tickets in the ranges that are not excluded. */
-export function countEligible(ranges, excluded = new Set()) {
-  let total = 0;
-  for (const { lo, hi } of ranges) total += hi - lo + 1;
-  for (const x of excluded) if (ranges.some((r) => x >= r.lo && x <= r.hi)) total--;
+export function countNumbers(ranges) {
+  return ranges.reduce((s, { lo, hi }) => s + hi - lo + 1, 0);
+}
+
+/** Entries that can still be drawn: two per number, minus excluded entries inside the ranges. */
+export function countEntries(ranges, excluded = new Set()) {
+  let total = 2 * countNumbers(ranges);
+  for (const k of excluded) {
+    const n = Number(k.split(':')[1]);
+    if (ranges.some((r) => n >= r.lo && n <= r.hi)) total--;
+  }
   return total;
 }
 
 /**
- * Pick one ticket uniformly across the union of all ranges, skipping excluded numbers.
- * Picks a position in the combined list of tickets, so a roll of 250 has
- * 250 chances, not "one chance per roll".
+ * Pick one entry uniformly from every (side, number) pair in the ranges, skipping excluded entries.
+ * Returns { side: 0 | 1, number }, where side 0 = TICKET and 1 = COUPON.
  */
-export function pickWinner(ranges, excluded = new Set(), rand = secureInt) {
+export function pickEntry(ranges, excluded = new Set(), rand = secureInt) {
   if (!ranges.length) throw new Error('No ticket ranges set. Press S to open settings.');
-  if (countEligible(ranges, excluded) <= 0) throw new Error('Every ticket is excluded.');
-  let total = 0;
-  for (const { lo, hi } of ranges) total += hi - lo + 1;
+  if (countEntries(ranges, excluded) <= 0) throw new Error('Every entry has already been drawn.');
+  const N = countNumbers(ranges);
   for (;;) {
-    let i = rand(total);
+    const i = rand(2 * N);
+    const side = i < N ? 0 : 1;
+    let j = i % N;
     for (const { lo, hi } of ranges) {
       const size = hi - lo + 1;
-      if (i < size) {
-        const n = lo + i;
-        if (!excluded.has(n)) return n;
+      if (j < size) {
+        const number = lo + j;
+        if (!excluded.has(key(side, number))) return { side, number };
         break; // excluded: re-roll (rejection keeps it uniform over the rest)
       }
-      i -= size;
+      j -= size;
     }
   }
 }
+
+export function entryKey(entry) { return key(entry.side, entry.number); }
+
+export function formatEntry(entry, digits) { return `${SIDES[entry.side]} ${pad(entry.number, digits)}`; }
 
 export function pad(n, digits) {
   return String(n).padStart(digits, '0');
