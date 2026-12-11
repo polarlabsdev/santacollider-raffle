@@ -80,6 +80,6 @@ test('lock schedule: reels lock left to right with growing gaps; re-draws get sh
   const scales = [0, 1, 2, 3, 4, 5, 10].map(redrawScale);
   assert.equal(scales[0], 1);
   for (let i = 1; i < scales.length; i++) assert.ok(scales[i] <= scales[i - 1]);
-  assert.equal(redrawScale(50), 0.35);
-  assert.ok(lockSchedule(6, 0.35).total < lockSchedule(6, 1).total * 0.45);
+  assert.equal(redrawScale(50), 0.3);
+  assert.ok(lockSchedule(6, 0.3).total < lockSchedule(6, 1).total * 0.4);
 });

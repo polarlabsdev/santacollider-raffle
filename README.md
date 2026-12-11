@@ -22,7 +22,7 @@ Once the page has loaded it needs no network (fonts are in the repo, sound is ge
 2. **Clear "Already drawn" after any test draws**, then Save.
 3. Press **F** for fullscreen.
 4. Press **Space** (or the presenter clicker) to draw. The winner has to be in the room.
-5. Nobody claims it? Press **Space** (or **R**) again. Every drawn number is excluded automatically so it can never repeat, and each re-draw is 20% faster than the last, down to about a third of the full spin (about 15 s for the first draw, about 6 s at the fastest). **Esc** resets the reels and the speed-up.
+5. Nobody claims it? Press **Space** (or **R**) again. Every drawn number is excluded automatically so it can never repeat, and each re-draw is 30% faster than the last, down to 30% of the full spin (about 9 s for the first draw, then about 6.5, 4.5, 3 and under 3 s at the fastest). **Esc** resets the reels and the speed-up.
 
 | Key | Action |
 | --- | --- |

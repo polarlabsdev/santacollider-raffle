@@ -7,7 +7,7 @@ const jitter = (ms, amt = 0.12) => ms * (1 + (Math.random() * 2 - 1) * amt);
  * and the last reel gets an extra-long "near miss" stretch.
  * scale < 1 shortens the whole draw (used to speed up re-draws).
  */
-export function lockSchedule(nReels, scale = 1, { spinUp = 2400, firstGap = 900, growth = 1.28, finalHold = 2200 } = {}) {
+export function lockSchedule(nReels, scale = 1, { spinUp = 1600, firstGap = 700, growth = 1.25, finalHold = 1800 } = {}) {
   spinUp *= scale; firstGap *= scale; finalHold *= scale;
   const locks = [];
   let t = jitter(spinUp, 0.05);
@@ -25,9 +25,9 @@ export function lockSchedule(nReels, scale = 1, { spinUp = 2400, firstGap = 900,
   return { locks, nearMissAt, total: locks[nReels - 1], scale };
 }
 
-/** Re-draw speed-up: each attempt is 20% shorter, down to a floor of 35% of the full draw. */
+/** Re-draw speed-up: each attempt is 30% shorter, down to a floor of 30% of the full draw. */
 export function redrawScale(attempt) {
-  return Math.max(0.35, 0.8 ** attempt);
+  return Math.max(0.3, 0.7 ** attempt);
 }
 
 /**
