@@ -1,7 +1,5 @@
-// Slot machine: a TICKET/COUPON word reel, then one vertical reel per digit, in "detector chamber" frames.
+// Slot machine: one vertical reel per ticket digit, in "detector chamber" frames.
 // Each reel's position is a function of time, so it lands exactly on its symbol at its lock time.
-
-import { SIDES } from './draw.js';
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const COPIES = 3; // the strip holds the symbols 3 times; we always show the middle copy
@@ -10,8 +8,8 @@ let root, reels = [], raf = 0;
 
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-function makeReel(symbols, label, { word = false, speed }) {
-  const wrap = el('div', `slot-chamber${word ? ' word' : ''}`);
+function makeReel(symbols, label, speed) {
+  const wrap = el('div', 'slot-chamber');
   const win = el('div', 'slot-window');
   const strip = el('div', 'slot-strip');
   const k = symbols.length;
@@ -29,8 +27,7 @@ function rest(r) { r.strip.style.transform = `translateY(${-r.k}em)`; }
 export default {
   mount(container, { nDigits }) {
     root = el('div', 'slot-row');
-    reels = [makeReel(SIDES, 'ENTRY', { word: true, speed: 9 })];
-    for (let i = 0; i < nDigits; i++) reels.push(makeReel(DIGITS, `CH-${String(i + 1).padStart(2, '0')}`, { speed: 28 }));
+    reels = Array.from({ length: nDigits }, (_, i) => makeReel(DIGITS, `CH-${String(i + 1).padStart(2, '0')}`, 28));
     reels.forEach((r) => root.append(r.wrap));
     container.append(root);
   },
@@ -44,7 +41,7 @@ export default {
     }
   },
 
-  /** targets[i] = symbol index for reel i (word reel first: 0 TICKET / 1 COUPON, then the digits). */
+  /** targets[i] = the digit reel i stops on. */
   run(targets, sched) {
     const n = reels.length;
     const SLOW = Math.max(600, 1500 * sched.scale); // ms of ease-out before each lock

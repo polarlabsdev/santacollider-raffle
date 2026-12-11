@@ -17,7 +17,7 @@
   --radius: 0.25rem;
   --font-heading: "Orbitron", ui-sans-serif, system-ui, sans-serif;
   --font-body: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --digit-size: min(14vh, 8.4vw); /* fits the word reel + 6 digits */
+  --digit-size: min(15vh, 11vw);
 }
 
 * { box-sizing: border-box; }
